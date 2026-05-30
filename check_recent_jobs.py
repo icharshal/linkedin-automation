@@ -39,17 +39,23 @@ def search_recent_jobs(keyword: str, location: str, pages_to_scan: int, age_days
         page = context.pages[0] if context.pages else context.new_page()
         
         print("Checking session authentication...")
-        page.goto("https://www.linkedin.com/")
+        try:
+            page.goto("https://www.linkedin.com/", wait_until="domcontentloaded", timeout=20000)
+        except Exception:
+            pass
         time.sleep(2)
         
         # Verify login
-        if not page.locator(".global-nav, #global-nav-search, div.feed-identity-module").is_visible(timeout=5000):
+        if not page.locator(".global-nav, #global-nav-search, div.feed-identity-module").first.is_visible(timeout=5000):
             print("[ERROR] You are not authenticated. Please run 'python auth.py' to login first.")
             context.close()
             return
             
         print("Authenticated successfully. Navigating to job search...")
-        page.goto(search_url)
+        try:
+            page.goto(search_url, wait_until="domcontentloaded", timeout=20000)
+        except Exception:
+            print("[INFO] Navigation reached timeout limit, continuing anyway...")
         time.sleep(4)
         
         for current_page in range(1, pages_to_scan + 1):
@@ -85,23 +91,48 @@ def search_recent_jobs(keyword: str, location: str, pages_to_scan: int, age_days
             
             for index, card in enumerate(cards):
                 try:
-                    title_elem = card.locator("a.job-card-list__title")
-                    if not title_elem.is_visible(timeout=500):
-                        title_elem = card.locator("[data-control-name='job_card_click']")
+                    # Robust Title Selector
+                    title_elem = None
+                    for sel in ["a.job-card-list__title", "a.job-card-container__link", "a[href*='/jobs/view/']", ".artdeco-entity-lockup__title a"]:
+                        try:
+                            el = card.locator(sel).first
+                            if el.is_visible(timeout=200):
+                                title_elem = el
+                                break
+                        except Exception:
+                            continue
+                            
+                    if not title_elem:
+                        continue
                         
                     title = title_elem.inner_text().strip()
                     link = title_elem.get_attribute("href")
                     if link and not link.startswith("https://"):
                         link = "https://www.linkedin.com" + link
-                    # Strip extra tracking params from URL
                     if link:
                         link = link.split("?")[0]
                         
-                    company_elem = card.locator(".job-card-container__company-name, .job-card-container__primary-description")
-                    company = company_elem.inner_text().strip() if company_elem.is_visible(timeout=500) else "N/A"
+                    # Robust Company Selector
+                    company = "N/A"
+                    for sel in [".job-card-container__company-name", ".job-card-container__primary-description", ".artdeco-entity-lockup__subtitle", "span.job-card-container__primary-description"]:
+                        try:
+                            el = card.locator(sel).first
+                            if el.is_visible(timeout=200):
+                                company = el.inner_text().strip()
+                                break
+                        except Exception:
+                            continue
                     
-                    loc_elem = card.locator(".job-card-container__metadata-item, .job-card-container__metadata-wrapper li")
-                    loc = loc_elem.first.inner_text().strip() if loc_elem.count() > 0 else "N/A"
+                    # Robust Location Selector
+                    loc = "N/A"
+                    for sel in [".job-card-container__metadata-item", ".job-card-container__metadata-wrapper li", ".artdeco-entity-lockup__caption", "li.job-card-container__metadata-item"]:
+                        try:
+                            el = card.locator(sel).first
+                            if el.is_visible(timeout=200):
+                                loc = el.inner_text().strip()
+                                break
+                        except Exception:
+                            continue
                     
                     jobs_found.append({
                         "title": title,
@@ -111,7 +142,6 @@ def search_recent_jobs(keyword: str, location: str, pages_to_scan: int, age_days
                     })
                     
                 except Exception as e:
-                    # Skip card if it fails to extract
                     continue
             
             # Try to click next page button
