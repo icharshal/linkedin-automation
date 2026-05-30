@@ -190,5 +190,19 @@ async def linkedin_auto_apply(params: AutoApplyInput) -> str:
     """
     return run_script("auto_apply.py", ["--url", params.url])
 
+@mcp.tool(
+    name="linkedin_list_connections",
+    annotations={
+        "title": "List Connections",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True
+    }
+)
+async def linkedin_list_connections() -> str:
+    """Scrapes your LinkedIn connections manager list (names, headlines, and profile links)."""
+    return run_script("list_connections.py")
+
 if __name__ == "__main__":
     mcp.run()
