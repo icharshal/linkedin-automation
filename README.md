@@ -44,3 +44,37 @@ python capture_api.py
 ```
 This opens the browser and outputs active URL requests, methods, payloads, and JSON responses to your terminal console in real-time.
 
+### Review Profile & Suggestions
+Run the automated layout auditor and profile metadata scraper:
+```bash
+python review_profile.py
+```
+This generates a markdown report detailing recommendations for your profile headline, banner, and summary.
+
+### Verify Certifications & Posts
+Audit active licenses/certifications and scrape recent posts:
+```bash
+python verify_certifications_posts.py
+```
+It takes visual screenshots and appends a verified listing to your profile report.
+
+### Download Learning Content
+Automatically scan your feed for downloadable PDF slides or video presentations, and save them:
+```bash
+python download_feed_content.py
+```
+
+### Check Inbox, Network & Alerts
+Quickly monitor incoming connection invites, unread messaging threads, and active alerts:
+```bash
+# Check pending connection invites
+python check_network.py
+
+# Check messaging inbox and unread threads
+python check_messages.py
+
+# Check general activity alerts and notifications
+python check_notifications.py
+```
+
+

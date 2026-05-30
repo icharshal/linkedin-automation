@@ -11,6 +11,12 @@ This document provides instructions for Antigravity or any sub-agents operating 
 - [auth.py](file:///d:/mygithub/linkedin-automation/auth.py): Verifies login state and hosts the manual session creator.
 - [check_recent_jobs.py](file:///d:/mygithub/linkedin-automation/check_recent_jobs.py): Searches for recent postings and saves structured CSV results.
 - [capture_api.py](file:///d:/mygithub/linkedin-automation/capture_api.py): Intercepts background Voyager API, job search endpoints, and JSON responses.
+- [review_profile.py](file:///d:/mygithub/linkedin-automation/review_profile.py): Automates profile summary/headline scanning and report generation.
+- [verify_certifications_posts.py](file:///d:/mygithub/linkedin-automation/verify_certifications_posts.py): Scrapes certifications and recent activity and appends to profile report.
+- [download_feed_content.py](file:///d:/mygithub/linkedin-automation/download_feed_content.py): Intercepts video/document request streams and downloads files.
+- [check_network.py](file:///d:/mygithub/linkedin-automation/check_network.py): Scrapes pending connection requests/invitations.
+- [check_messages.py](file:///d:/mygithub/linkedin-automation/check_messages.py): Retrieves messaging inbox details and unread flags.
+- [check_notifications.py](file:///d:/mygithub/linkedin-automation/check_notifications.py): Scrapes latest general notifications.
 
 ---
 
@@ -30,6 +36,25 @@ python capture_api.py
 ```bash
 python check_recent_jobs.py --keyword "Python Developer" --location "Remote" --pages 3 --days 7
 ```
+
+### Review Profile & Verify Content
+```bash
+python review_profile.py
+python verify_certifications_posts.py
+```
+
+### Scan & Download Media
+```bash
+python download_feed_content.py
+```
+
+### Check Inbox & Network Status
+```bash
+python check_network.py
+python check_messages.py
+python check_notifications.py
+```
+
 
 
 ---
