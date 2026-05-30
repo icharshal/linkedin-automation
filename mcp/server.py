@@ -58,6 +58,10 @@ class SearchJobsInput(BaseModel):
     pages: int = Field(default=3, description="Number of search result pages to scan", ge=1, le=10)
     days: int = Field(default=7, description="Filter postings by age (1=past 24h, 7=past week, 30=past month)", ge=1, le=30)
 
+class AutoApplyInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    url: str = Field(..., description="The LinkedIn Job View URL (e.g., https://www.linkedin.com/jobs/view/123456/)")
+
 # --- Tools ---
 
 @mcp.tool(
@@ -167,6 +171,24 @@ async def linkedin_check_notifications() -> str:
 async def linkedin_download_feed_content() -> str:
     """Monitors home feed traffic, captures video streams and documents, and downloads them locally."""
     return run_script("download_feed_content.py")
+
+@mcp.tool(
+    name="linkedin_auto_apply",
+    annotations={
+        "title": "Auto Apply Job",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": True
+    }
+)
+async def linkedin_auto_apply(params: AutoApplyInput) -> str:
+    """Automate the Easy Apply modal to submit a job application on LinkedIn.
+
+    Args:
+        params: Validated input containing the target job URL.
+    """
+    return run_script("auto_apply.py", ["--url", params.url])
 
 if __name__ == "__main__":
     mcp.run()

@@ -9,24 +9,22 @@ sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='repla
 # Ensure current directory is in path to load server
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from server import linkedin_search_recent_jobs, SearchJobsInput
+from server import linkedin_auto_apply, AutoApplyInput
 
 async def test():
-    print("⚡ [MCP Simulation] Calling tool: linkedin_search_recent_jobs")
-    print("Parameters: keyword='Python Developer', location='Remote', pages=1, days=7\n")
+    print("⚡ [MCP Simulation] Calling tool: linkedin_auto_apply")
+    target_url = "https://www.linkedin.com/jobs/view/4418588090/"
+    print(f"Parameters: url='{target_url}'\n")
     
-    params = SearchJobsInput(
-        keyword="Python Developer",
-        location="Remote",
-        pages=1,
-        days=7
+    params = AutoApplyInput(
+        url=target_url
     )
     
     # Execute the async tool
-    result = await linkedin_search_recent_jobs(params)
+    result = await linkedin_auto_apply(params)
     
     print("\n--- MCP Tool Output ---")
-    print(result[:2000]) # Print first 2000 chars of result
+    print(result)
     print("...\n[Output truncated for readability]")
 
 if __name__ == "__main__":
