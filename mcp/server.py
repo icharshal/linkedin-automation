@@ -62,6 +62,11 @@ class AutoApplyInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     url: str = Field(..., description="The LinkedIn Job View URL (e.g., https://www.linkedin.com/jobs/view/123456/)")
 
+class SendMessageInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    profile_url: str = Field(..., description="Full LinkedIn profile URL of the recipient (e.g., https://www.linkedin.com/in/username)")
+    message: str = Field(..., description="The message text to send to the connection")
+
 # --- Tools ---
 
 @mcp.tool(
@@ -203,6 +208,25 @@ async def linkedin_auto_apply(params: AutoApplyInput) -> str:
 async def linkedin_list_connections() -> str:
     """Scrapes your LinkedIn connections manager list (names, headlines, and profile links)."""
     return run_script("list_connections.py")
+
+@mcp.tool(
+    name="linkedin_send_message",
+    annotations={
+        "title": "Send Message to Connection",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": True
+    }
+)
+async def linkedin_send_message(params: SendMessageInput) -> str:
+    """Send a direct message to a LinkedIn 1st-degree connection.
+
+    Args:
+        params: profile_url - full LinkedIn profile URL of the recipient.
+                message - the text message to send.
+    """
+    return run_script("send_message.py", ["--profile-url", params.profile_url, "--message", params.message])
 
 if __name__ == "__main__":
     mcp.run()

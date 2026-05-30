@@ -1,0 +1,28 @@
+# Browser session profile (contains login cookies - never commit)
+linkedin_profile/
+
+# Screenshots (runtime artifacts)
+screenshots/
+
+# Downloads
+downloads/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files
+.env
+*.env
+
+# Compiled MCP artifacts
+mcp/__pycache__/
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

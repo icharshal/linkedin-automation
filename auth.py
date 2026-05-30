@@ -26,7 +26,7 @@ def check_or_login():
         
         for selector in feed_selectors:
             try:
-                if page.locator(selector).is_visible(timeout=2000):
+                if page.locator(selector).first.is_visible(timeout=2000):
                     is_logged_in = True
                     break
             except Exception:
@@ -50,7 +50,7 @@ def check_or_login():
             logged_in_now = False
             for selector in feed_selectors:
                 try:
-                    if page.locator(selector).is_visible(timeout=1000):
+                    if page.locator(selector).first.is_visible(timeout=1000):
                         logged_in_now = True
                         break
                 except Exception:
